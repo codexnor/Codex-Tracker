@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'), E=require('../engine.js');
+const now=new Date('2026-12-26T12:00:00');let s=E.fresh();
+const t={id:'wash',name:'Bilvask',features:['count','countup','countdown','cost'],countdownMode:'interval',interval:14,startDate:'2026-12-01',createdAt:new Date('2026-12-01T12:00').toISOString()};s.trackers.push(t);
+const event=(id,at,values,deleted=false)=>({id,trackerId:t.id,at:new Date(at).toISOString(),values,deleted});
+s.entries=[event('1','2026-12-01T12:00',{count:1,cost:249}),event('2','2026-12-14T12:00',{count:1,cost:249}),event('3','2026-12-20T12:00',{count:1},true)];
+let x=E.trackerSummary(s,t,now);assert.equal(x.count,2);assert.equal(x.cost,498);assert.equal(x.since,12);assert.equal(x.due,'2026-12-28');assert.equal(x.until,2);assert.equal(x.avgInterval,13);
+const a=E.series(s,t,'count','30',now);assert.equal(a.total,2);assert.equal(a.activeDays,2);assert.equal(a.average,2/30);assert.equal(a.activeAverage,1);
+assert.equal(E.dateAdd('2026-12-31',1),'2027-01-01');assert.equal(E.dayNumber('2027-01-01')-E.dayNumber('2026-12-31'),1);
+assert.equal(E.validate(JSON.parse(JSON.stringify(s))).entries.length,3);
+assert.throws(()=>E.validate({...s,entries:[{trackerId:'missing'}]}));
+const m={id:'m',name:'Temperatur',features:['measurement'],createdAt:now.toISOString()};s.trackers.push(m);s.entries.push({id:'4',trackerId:'m',at:now.toISOString(),values:{measurement:-4}},{id:'5',trackerId:'m',at:new Date('2026-12-25T12:00').toISOString(),values:{measurement:2}});
+assert.equal(E.trackerSummary(s,m,now).measurement,-4);assert.equal(E.series(s,m,'measurement','7',now).total,-1);
+console.log('Alle motortester OK.');
